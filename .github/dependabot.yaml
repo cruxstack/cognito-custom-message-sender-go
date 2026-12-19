@@ -1,20 +1,34 @@
 version: 2
-updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+
+# One weekly PR per repo for all version updates; Dependabot refreshes it while
+# it stays open. Security fixes skip the cooldown and are grouped as well.
+multi-ecosystem-groups:
+  dependencies:
     schedule:
-      interval: "weekly"
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
+    cooldown:
+      default-days: 7
     groups:
-      github-actions:
+      github-actions-security:
+        applies-to: security-updates
         patterns: ["*"]
 
-  - package-ecosystem: "gomod"
-    directory: "/"
-    schedule:
-      interval: "weekly"
+  - package-ecosystem: gomod
+    directory: /
+    multi-ecosystem-group: dependencies
+    patterns: ["*"]
+    cooldown:
+      default-days: 7
     groups:
-      aws:
-        patterns: ["github.com/aws/*"]
-      go-modules:
+      gomod-security:
+        applies-to: security-updates
         patterns: ["*"]
-        exclude-patterns: ["github.com/aws/*"]
