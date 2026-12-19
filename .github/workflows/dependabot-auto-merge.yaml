@@ -1,0 +1,28 @@
+name: dependabot-auto-merge
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    name: Auto-merge Security Updates
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Fetch Dependabot Metadata
+        id: meta
+        continue-on-error: true
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Version updates are always grouped, so an ungrouped or *-security PR is a
+      # security update. The ruleset's required checks hold the merge until CI passes.
+      - name: Enable Auto-merge
+        if: steps.meta.outcome == 'success' && (steps.meta.outputs.dependency-group == '' || endsWith(steps.meta.outputs.dependency-group, '-security'))
+        run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
